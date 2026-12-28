@@ -286,8 +286,8 @@ export class GaugeComponent implements OnInit, AfterViewInit, GaugeProps {
    */
   private _isSeparatorReached(idx: number, lineFrequency: number): Separator {
     const separators = this.max / this.scaleFactor;
-    const totalSeparators = this._arcEnd / lineFrequency;
-    const separateAtIdx = totalSeparators / separators;
+    const separateAtAngle = this._arcEnd / separators;
+    const separateAtIdx = separateAtAngle / lineFrequency;
 
     if (idx % separateAtIdx === 0) {
       return Separator.Big;
@@ -305,11 +305,12 @@ export class GaugeComponent implements OnInit, AfterViewInit, GaugeProps {
     const isAboveSuitableFactor = this.max / this.scaleFactor > 10;
     let placedVals = 0;
 
-    for (
-      let alpha = 0, i = 0;
-      alpha >= -1 * this._arcEnd;
-      alpha -= accumWith, i++
-    ) {
+    // Repeated subtraction can place the final tick just outside the arc.
+    const tickCount = this._arcEnd / accumWith;
+    const tolerance = 1e-9;
+    for (let i = 0; i <= tickCount + tolerance; i++) {
+      const isLast = Math.abs(i - tickCount) < tolerance;
+      const alpha = isLast ? -this._arcEnd : -i * accumWith;
       let lineHeight = this.config.SL_NORM;
       const sepReached = this._isSeparatorReached(i, accumWith);
 
@@ -338,7 +339,6 @@ export class GaugeComponent implements OnInit, AfterViewInit, GaugeProps {
       // Put a scale value
       if (sepReached === Separator.Big) {
         const isValuePosEven = placedVals % 2 === 0;
-        const isLast = alpha <= -1 * this._arcEnd;
 
         if (!(isAboveSuitableFactor && isValuePosEven && !isLast)) {
           this._addScaleValue(sin, cos, lowerEnd, alpha);
