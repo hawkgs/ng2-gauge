@@ -26,6 +26,26 @@ describe('GaugeComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('shows the maximum when the tick angle is fractional', () => {
+    const { component, fixture } = createComponent();
+    component.max = 25000;
+    fixture.detectChanges();
+
+    const labels = component.scaleValues.map((value) => value.text);
+    expect(labels[labels.length - 1]).toBe('25');
+    expect(labels.filter((label) => label === '25').length).toBe(1);
+  });
+
+  it('keeps major ticks aligned on a custom arc', () => {
+    const { component, fixture } = createComponent();
+    component.max = 7000;
+    component.arcStart = 270;
+    fixture.detectChanges();
+
+    const labels = component.scaleValues.map((value) => value.text);
+    expect(labels).toEqual(['0', '1', '2', '3', '4', '5', '6', '7']);
+  });
+
   describe('validators', () => {
     it('should throw an error, if "max" is not provided', async () => {
       expect(() => {
